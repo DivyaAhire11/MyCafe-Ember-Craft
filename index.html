@@ -17,7 +17,7 @@
   <div class="announcement-bar">
     <div class="container announcement-inner">
       <div class="announcement-left">
-        <span>Free express delivery on orders over $25</span>
+        <span>Free express delivery on orders over ₹2,075</span>
         <span class="divider">|</span>
         <span>Open daily: 10:00 AM - 11:00 PM</span>
       </div>
@@ -95,7 +95,7 @@
           <strong>Truffle Smash</strong>
         </div>
         <div class="floating-badge badge-bottom">
-          <span class="badge-price">$14.99</span>
+          <span class="badge-price">₹1,244</span>
           <span>Combo Meal</span>
         </div>
       </div>
@@ -244,7 +244,7 @@
       </div>
 
       <p class="menu-results-status" id="menuResultsStatus" aria-live="polite" aria-atomic="true"></p>
-      <div class="menu-grid" id="menuGrid">
+      <div class="menu-grid" id="menuGrid" tabindex="-1">
         <!-- Populated dynamically via JS -->
       </div>
     </div>
@@ -266,7 +266,7 @@
           <div class="time-box"><strong id="cdSecs">19</strong><span>Secs</span></div>
         </div>
 
-        <button class="btn btn-primary" onclick="addPromoBundle()">Get Deal - $18.99</button>
+        <button class="btn btn-primary" onclick="addPromoBundle()">Get Deal - ₹1,576</button>
       </div>
 
       <div class="promo-visual">
@@ -379,7 +379,7 @@
       <div class="chefs-grid">
         <div class="chef-card">
           <div class="chef-photo">
-            <img src="https://images.unsplash.com/photo-1583394265211-11805b32165c?auto=format&fit=crop&w=500&q=80" alt="Chef Marcus Vance" />
+            <img src="https://images.unsplash.com/photo-1583394293214-28ded15ee548?auto=format&fit=crop&w=500&q=80" alt="Chef Marcus Vance" />
           </div>
           <h3>Marcus Vance</h3>
           <span>Executive Grill Chef</span>
@@ -552,7 +552,7 @@
           </div>
 
           <button type="submit" class="btn btn-primary btn-block">Confirm Table Reservation</button>
-          <p class="form-feedback" id="reservationFeedback"></p>
+          <p class="form-feedback" id="reservationFeedback" role="status" aria-live="polite"></p>
         </form>
       </div>
     </div>
@@ -563,7 +563,7 @@
     <div class="container newsletter-inner">
       <div>
         <h2>Subscribe to Our <span>Newsletter</span></h2>
-        <p>Get secret menu drops, weekly $5 burger vouchers, and event invites.</p>
+        <p>Get secret menu drops, weekly ₹415 burger vouchers, and event invites.</p>
       </div>
       <form class="newsletter-form" id="newsletterForm">
         <input type="email" id="newsletterEmail" required placeholder="Enter your email address..." />
@@ -686,15 +686,98 @@
         <button id="applyPromoBtn" class="btn btn-dark btn-sm">Apply</button>
       </div>
       <div class="cart-totals">
-        <div class="total-row"><span>Subtotal</span><strong id="cartSubtotal">$0.00</strong></div>
+        <div class="total-row"><span>Subtotal</span><strong id="cartSubtotal">₹0</strong></div>
         <div class="total-row discount-row" id="discountRow" style="display:none;">
-          <span>Discount (20%)</span><strong id="cartDiscount">-$0.00</strong>
+          <span>Discount (20%)</span><strong id="cartDiscount">-₹0</strong>
         </div>
-        <div class="total-row grand-total"><span>Total</span><strong id="cartTotal">$0.00</strong></div>
+        <div class="total-row grand-total"><span>Total</span><strong id="cartTotal">₹0</strong></div>
       </div>
+      <p class="checkout-error" id="checkoutError" role="status" aria-live="polite"></p>
       <button class="btn btn-primary btn-block" id="checkoutBtn">Place Order Now</button>
     </div>
   </aside>
+
+  <section class="order-confirmation" id="orderConfirmation" role="dialog" aria-modal="true" aria-labelledby="orderConfirmationTitle" aria-describedby="orderConfirmationMessage" hidden>
+    <div class="order-confirmation-backdrop" aria-hidden="true"></div>
+    <div class="order-confirmation-card">
+      <header class="order-confirmation-header">
+        <div class="order-success-mark" aria-hidden="true">
+          <svg viewBox="0 0 52 52" focusable="false">
+            <path d="M14 27l8 8 17-18"></path>
+          </svg>
+        </div>
+        <p class="order-eyebrow">THANK YOU FOR YOUR ORDER</p>
+        <h2 id="orderConfirmationTitle" tabindex="-1">Your Order is Confirmed!</h2>
+        <p id="orderConfirmationMessage">Great choice! Your delicious food is being prepared with care.</p>
+      </header>
+
+      <div class="order-confirmation-details">
+        <div class="order-detail-card">
+          <span>Order ID</span>
+          <strong id="confirmedOrderId"></strong>
+        </div>
+        <div class="order-detail-card">
+          <span>Payment status</span>
+          <strong id="confirmedPaymentStatus"></strong>
+          <small id="confirmedPaymentNote"></small>
+        </div>
+      </div>
+
+      <section class="confirmed-items-section" aria-labelledby="confirmedItemsHeading">
+        <h3 id="confirmedItemsHeading">Your order</h3>
+        <ul class="confirmed-order-items" id="confirmedOrderItems"></ul>
+        <div class="confirmed-order-subtotal">
+          <span>Subtotal</span>
+          <strong id="confirmedOrderSubtotal"></strong>
+        </div>
+        <div class="confirmed-order-discount" id="confirmedOrderDiscountRow" hidden>
+          <span>Discount</span>
+          <strong id="confirmedOrderDiscount"></strong>
+        </div>
+        <div class="confirmed-order-total">
+          <span>Total amount</span>
+          <strong id="confirmedOrderTotal"></strong>
+        </div>
+      </section>
+
+      <div class="order-time-estimate">
+        <span class="estimate-icon" aria-hidden="true">Time</span>
+        <div>
+          <strong>Estimated preparation or delivery</strong>
+          <p id="confirmedOrderEstimate"></p>
+        </div>
+      </div>
+
+      <section class="order-progress-section" aria-labelledby="orderProgressHeading">
+        <h3 id="orderProgressHeading">Order progress</h3>
+        <p class="current-order-status">Current status: <strong id="currentOrderStatus"></strong></p>
+        <ol class="order-progress" id="orderProgress" tabindex="-1">
+          <li data-order-step="confirmed">
+            <span class="order-progress-marker">1</span>
+            <strong>Order Confirmed</strong>
+          </li>
+          <li data-order-step="preparing">
+            <span class="order-progress-marker">2</span>
+            <strong>Preparing</strong>
+          </li>
+          <li data-order-step="ready">
+            <span class="order-progress-marker">3</span>
+            <strong>Ready for Pickup / Out for Delivery</strong>
+          </li>
+          <li data-order-step="delivered">
+            <span class="order-progress-marker">4</span>
+            <strong>Delivered</strong>
+          </li>
+        </ol>
+        <p class="tracking-note">This page shows the saved order status.</p>
+      </section>
+
+      <div class="order-confirmation-actions">
+        <button class="btn btn-outline" id="trackOrderBtn" type="button">Track My Order</button>
+        <button class="btn btn-primary" id="continueShoppingBtn" type="button">Continue Shopping</button>
+      </div>
+    </div>
+  </section>
 
   <!-- Toast Notification -->
   <div class="toast" id="toastNotification"></div>
