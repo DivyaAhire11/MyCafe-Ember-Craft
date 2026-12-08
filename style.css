@@ -258,6 +258,17 @@ h2 {
   font-weight: 800;
 }
 
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.brand.light .brand-logo {
+  filter: brightness(0) invert(1);
+}
+
 .brand span span {
   color: var(--primary-red);
 }
@@ -278,6 +289,10 @@ h2 {
 }
 
 .nav-links a:hover {
+  color: var(--primary-red);
+}
+
+.nav-links a[aria-current="page"] {
   color: var(--primary-red);
 }
 

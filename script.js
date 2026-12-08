@@ -12,7 +12,10 @@
 
     let cart = loadCart();
     let promoApplied = false;
-    let activeCategory = "all";
+    const requestedCategory = new URLSearchParams(window.location.search).get("category");
+    let activeCategory = menuData.some(item => item.category === requestedCategory)
+      ? requestedCategory
+      : "all";
 
     const menuGrid = document.getElementById("menuGrid");
     const searchInput = document.getElementById("menuSearchInput");
@@ -27,6 +30,7 @@
     });
 
     function renderMenu() {
+      if (!menuGrid || !searchInput || !menuResultsStatus) return;
       const query = searchInput.value.toLowerCase().trim();
       const filtered = menuData.filter(item => {
         const matchesCat = activeCategory === "all" || item.category === activeCategory;
@@ -66,7 +70,7 @@
       if (category !== "all" && !menuData.some(item => item.category === category)) return;
 
       activeCategory = category;
-      document.querySelectorAll(".category-card, .pill").forEach(button => {
+      document.querySelectorAll(".pill").forEach(button => {
         const isActive = button.getAttribute("data-filter") === activeCategory;
         button.classList.toggle("active", isActive);
         button.setAttribute("aria-pressed", String(isActive));
@@ -74,22 +78,25 @@
       renderMenu();
 
       if (scrollToMenu) {
-        document.getElementById("menu").scrollIntoView({ behavior: "smooth", block: "start" });
+        const menuSection = document.getElementById("menu");
+        if (menuSection) menuSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
 
-    document.querySelectorAll(".category-card, .pill").forEach(btn => {
+    document.querySelectorAll(".pill").forEach(btn => {
       btn.addEventListener("click", () => {
-        setActiveCategory(btn.getAttribute("data-filter"), btn.classList.contains("category-card"));
+        setActiveCategory(btn.getAttribute("data-filter"));
       });
     });
 
-    searchInput.addEventListener("input", renderMenu);
-    menuGrid.addEventListener("click", event => {
-      const button = event.target.closest("[data-add-to-cart]");
-      if (!button) return;
-      addToCart(Number(button.dataset.addToCart), button);
-    });
+    if (searchInput) searchInput.addEventListener("input", renderMenu);
+    if (menuGrid) {
+      menuGrid.addEventListener("click", event => {
+        const button = event.target.closest("[data-add-to-cart]");
+        if (!button) return;
+        addToCart(Number(button.dataset.addToCart), button);
+      });
+    }
 
     // Cart logic
     function loadCart() {
@@ -446,8 +453,13 @@
     document.getElementById("continueShoppingBtn").addEventListener("click", () => {
       document.getElementById("orderConfirmation").hidden = true;
       document.body.classList.remove("order-confirmation-open");
-      document.getElementById("menu").scrollIntoView({ behavior: "smooth", block: "start" });
-      document.getElementById("menuGrid").focus({ preventScroll: true });
+      if (menuGrid) {
+        const menuSection = document.getElementById("menu");
+        if (menuSection) menuSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        menuGrid.focus({ preventScroll: true });
+      } else {
+        window.location.href = "menu.html";
+      }
     });
 
     document.addEventListener("keydown", event => {
@@ -468,52 +480,77 @@
     });
 
     // Forms
-    document.getElementById("reservationForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const name = document.getElementById("resName").value;
-      const date = document.getElementById("resDate").value;
-      const time = document.getElementById("resTime").value;
-      const guests = document.getElementById("resGuests").value;
-      const formattedDate = new Intl.DateTimeFormat("en-IN", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }).format(new Date(`${date}T00:00:00`));
-      document.getElementById("reservationFeedback").textContent =
-        `Thank you, ${name}! Your table for ${guests} guests is booked for ${formattedDate} at ${time}. Please visit us at ${time} as reserved. We look forward to welcoming you!`;
-      e.target.reset();
-    });
+    const reservationForm = document.getElementById("reservationForm");
+    if (reservationForm) {
+      reservationForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("resName").value;
+        const date = document.getElementById("resDate").value;
+        const time = document.getElementById("resTime").value;
+        const guests = document.getElementById("resGuests").value;
+        const formattedDate = new Intl.DateTimeFormat("en-IN", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(new Date(`${date}T00:00:00`));
+        document.getElementById("reservationFeedback").textContent =
+          `Thank you, ${name}! Your table for ${guests} guests is booked for ${formattedDate} at ${time}. Please visit us at ${time} as reserved. We look forward to welcoming you!`;
+        e.target.reset();
+      });
+    }
 
-    document.getElementById("contactForm").addEventListener("submit", e => {
-      e.preventDefault();
-      document.getElementById("contactFeedback").textContent = "Thank you! Our team will respond within 2 hours.";
-      e.target.reset();
-    });
+    const contactForm = document.getElementById("contactForm");
+    if (contactForm) {
+      contactForm.addEventListener("submit", e => {
+        e.preventDefault();
+        document.getElementById("contactFeedback").textContent = "Thank you! Our team will respond within 2 hours.";
+        e.target.reset();
+      });
+    }
 
-    document.getElementById("newsletterForm").addEventListener("submit", e => {
-      e.preventDefault();
-      showToast("Subscribed! Check your inbox for your ₹415 voucher.");
-      e.target.reset();
-    });
+    const newsletterForm = document.getElementById("newsletterForm");
+    if (newsletterForm) {
+      newsletterForm.addEventListener("submit", e => {
+        e.preventDefault();
+        showToast("Subscribed! Check your inbox for your ₹415 voucher.");
+        e.target.reset();
+      });
+    }
 
     // Mobile Nav Toggle
-    document.getElementById("mobileToggle").addEventListener("click", () => {
-      document.getElementById("navLinks").classList.toggle("open");
+    const mobileToggle = document.getElementById("mobileToggle");
+    const navLinks = document.getElementById("navLinks");
+    if (mobileToggle && navLinks) {
+      mobileToggle.addEventListener("click", () => {
+        navLinks.classList.toggle("open");
+      });
+    }
+
+    const currentPath = window.location.pathname;
+    document.querySelectorAll(".nav-links a").forEach(link => {
+      if (new URL(link.href).pathname === currentPath) {
+        link.setAttribute("aria-current", "page");
+      }
     });
 
     // Countdown Timer
-    let totalSeconds = 8 * 3600 + 42 * 60 + 19;
-    setInterval(() => {
-      if (totalSeconds <= 0) totalSeconds = 8 * 3600;
-      totalSeconds--;
-      const h = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
-      const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
-      const s = String(totalSeconds % 60).padStart(2, "0");
-      document.getElementById("cdHours").textContent = h;
-      document.getElementById("cdMins").textContent = m;
-      document.getElementById("cdSecs").textContent = s;
-    }, 1000);
+    const countdownHours = document.getElementById("cdHours");
+    const countdownMinutes = document.getElementById("cdMins");
+    const countdownSeconds = document.getElementById("cdSecs");
+    if (countdownHours && countdownMinutes && countdownSeconds) {
+      let totalSeconds = 8 * 3600 + 42 * 60 + 19;
+      setInterval(() => {
+        if (totalSeconds <= 0) totalSeconds = 8 * 3600;
+        totalSeconds--;
+        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSeconds % 60).padStart(2, "0");
+        countdownHours.textContent = h;
+        countdownMinutes.textContent = m;
+        countdownSeconds.textContent = s;
+      }, 1000);
+    }
 
     function showToast(msg) {
       const toast = document.getElementById("toastNotification");
@@ -570,7 +607,8 @@
     }
 
     // Set default date for reservation
-    document.getElementById("resDate").valueAsDate = new Date();
+    const reservationDate = document.getElementById("resDate");
+    if (reservationDate) reservationDate.valueAsDate = new Date();
     updateCartUI();
-    renderMenu();
+    if (menuGrid) setActiveCategory(activeCategory);
     startGalleryVideoSequence();

@@ -1,23 +1,29 @@
 # Ember & Craft Kitchen
 
-A responsive restaurant website for a simple fast-food and dining menu.
-Menu prices are shown in Indian rupees (INR), converted from USD at an approximate rate of ₹83 per US dollar.
+A responsive restaurant website with separate pages for Home, About, Menu, Deals, Chefs, and Contacts.
 
 ## Features
 
-- Interactive food menu and category filters
-- Search, cart, quantity controls, and promo code support
-- Saved order confirmation and progress display
+- Searchable menu with category filters
+- Shopping cart, promo code, and saved order confirmation
 - Reservation and contact forms
-- Mobile navigation and promotional countdown
-- Five food videos in the gallery
+- Mobile navigation and deals countdown
+- Five videos that play one after another in the Home gallery
+- Prices shown in Indian rupees (INR)
 
-Orders are saved in the current browser. Online payment and live kitchen updates are not connected.
+Orders are saved in the current browser. Online payment and live order updates are not connected.
 
-## Files
+## Project Files
 
-- `index.html` - Page structure
-- `style.css` - Styles
-- `script.js` - JavaScript functionality
-- `assets/videos/` - Gallery MP4 files
+- `index.html` - Home
+- `about.html` - About
+- `menu.html` - Menu
+- `deals.html` - Deals
+- `chefs.html` - Chefs
+- `contacts.html` - Reservations and contact forms
+- `style.css` - Shared page styles
+- `script.js` - Shared interactions
+- `assets/videos/` - Gallery videos
+
+Open `index.html` in a browser to get started.
 
