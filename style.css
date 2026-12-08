@@ -892,13 +892,16 @@ h2 {
   grid-row: span 2;
 }
 
-.gallery-item img {
+.gallery-item img,
+.gallery-item video {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   transition: transform 0.4s ease;
 }
 
-.gallery-item:hover img {
+.gallery-item:hover img,
+.gallery-item:hover video {
   transform: scale(1.06);
 }
 
@@ -911,6 +914,7 @@ h2 {
   padding: 18px;
   color: #FFF;
   font-weight: 600;
+  pointer-events: none;
 }
 
 /* Timeline */
@@ -1382,6 +1386,25 @@ h2 {
   background: var(--bg-cream);
   cursor: pointer;
   font-weight: 700;
+}
+
+.qty-controls .remove-cart-item {
+  width: auto;
+  height: auto;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--primary-red);
+  font-size: 0.78rem;
+}
+
+.add-to-cart-btn:disabled {
+  background: var(--forest-green);
+  cursor: default;
+  opacity: 1;
+}
+
+body.cart-open {
+  overflow: hidden;
 }
 
 .cart-footer {
