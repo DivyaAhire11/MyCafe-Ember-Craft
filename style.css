@@ -499,6 +499,9 @@ h2 {
   text-align: center;
   cursor: pointer;
   transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .category-card:focus-visible {
@@ -537,6 +540,16 @@ h2 {
 .category-card span {
   font-size: 0.8rem;
   color: var(--text-muted);
+}
+
+.category-card .category-explore {
+  align-self: flex-end;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--primary-red);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* About Section */
